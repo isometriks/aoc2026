@@ -4,33 +4,20 @@ const barcodes: string[][] = readFileSync(new URL("./input.txt", import.meta.url
   .trim().split("\n").map(line => line.trim().split(""))
 
 function parseBarcode(barcode: string[]): number {
-  const patterns: string[][] = []
+  outer: for (let i = 1; i < barcode.length; i++) {
+    const pattern = barcode.slice(0, i)
 
-  for (let i = 1; i < barcode.length; i++) {
-    const currentChar = barcode[i]
-    patterns[i] = barcode.slice(0, i)
+    for (let p = 0; p < barcode.length; p++) {
+      if (barcode[p] === '?') continue
 
-    // Patterns are safe
-    if (currentChar === '?') {
-      continue
-    }
-
-    for (let p in patterns) {
-      const index: number = parseInt(p, 10)
-      const patternChar = patterns[p][i % index]
-
-      if (currentChar === patternChar || patternChar === '?') {
-        patterns[p][i % index] = currentChar
+      if (['?', barcode[p]].includes(pattern[p % i])) {
+        pattern[p % i] = barcode[p]
       } else {
-        delete patterns[index]
+        continue outer
       }
     }
-  }
 
-  const first = Object.keys(patterns)[0]
-
-  if (first) {
-    return parseInt(first, 10)
+    return pattern.length
   }
 
   return barcode.length
